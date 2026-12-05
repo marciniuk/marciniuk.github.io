@@ -322,13 +322,13 @@
         <div class="buttons" id="choiceButtons">
           <button type="button" id="makBtn">🍔 mak</button>
           <button type="button" class="kebs" id="kebsBtn">🌯 kebs</button>
+          <button type="button" id="otherBtn">Coś innego? 🤔</button>
           <button type="button" class="escape" id="escapeBtn">
             🏃 spierdalaj
           </button>
         </div>
 
         <section class="form-area hidden" id="dateFormArea">
-          <h2 id="formTitle">Wspaniały wybór!</h2>
           <form
             id="dateForm"
             action="https://api.staticforms.dev/submit"
@@ -340,6 +340,14 @@
               name="apiKey"
               value="sf_86d552c20988a148dd39b35e"
             />
+            <div class="hidden" id="customChoiceField">
+              <textarea
+                id="customChoice"
+                name="customChoice"
+                aria-label="Opisz, na co masz ochotę"
+              ></textarea>
+            </div>
+            <h2 id="formTitle">Wspaniały wybór!</h2>
             <label for="date">Wybierz datę:</label>
             <input type="date" id="date" name="date" required />
             <label class="never"
@@ -384,6 +392,8 @@
         formTitle: $("formTitle"),
         headline: $("headline"),
         intro: $("intro"),
+        customChoiceField: $("customChoiceField"),
+        customChoice: $("customChoice"),
       };
       let escapeAttempts = 0;
       let selectedFood = "";
@@ -398,6 +408,7 @@
 
       function choose(food) {
         selectedFood = food;
+        elements.customChoice.required = false;
         elements.headline.textContent =
           food === "mak" ? "Mak? Elegancko! 🍔" : "Kebsik? Perfekcyjnie! 🌯";
         elements.intro.textContent = "Dobra decyzja! 👌";
@@ -410,11 +421,28 @@
       }
 
       function updateMessage() {
-        elements.messageInput.value = `Wybór: ${selectedFood}\nData: ${elements.dateInput.value || "nie wybrano"}\nNigdy: ${elements.never.checked ? "tak" : "nie"}`;
+        const choice =
+          selectedFood === "coś innego"
+            ? `${selectedFood}: ${elements.customChoice.value}`
+            : selectedFood;
+        elements.messageInput.value = `Wybór: ${choice}\nData: ${elements.dateInput.value || "nie wybrano"}\nNigdy: ${elements.never.checked ? "tak" : "nie"}`;
       }
 
       $("makBtn").addEventListener("click", () => choose("mak"));
       $("kebsBtn").addEventListener("click", () => choose("kebs"));
+      $("otherBtn").addEventListener("click", () => {
+        selectedFood = "coś innego";
+        elements.customChoice.required = true;
+        elements.headline.textContent = "Zamieniam się w słuch!";
+        elements.intro.textContent = "Napisz, na co masz ochotę!";
+        elements.choiceButtons.classList.add("hidden");
+        elements.escapeBtn.remove();
+        elements.customChoiceField.classList.remove("hidden");
+        elements.formTitle.textContent = "To teraz: kiedy??? 🤩";
+        elements.formArea.classList.remove("hidden");
+        elements.customChoice.focus();
+        updateMessage();
+      });
 
       function moveEscapeButton() {
         const { escapeBtn } = elements;
@@ -484,6 +512,7 @@
       });
 
       elements.dateInput.addEventListener("change", updateMessage);
+      elements.customChoice.addEventListener("input", updateMessage);
 
       elements.form.addEventListener("submit", async (event) => {
         event.preventDefault();
